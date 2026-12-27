@@ -27,8 +27,8 @@
   <link rel="icon" href="assets/img/logo.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@500;700&family=Noto+Sans:wght@400;600;700&family=Noto+Serif+JP:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=202612271426">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Cinzel:wght@500;700&family=Noto+Sans:wght@400;600;700&family=Noto+Serif+JP:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=202612271453">
 </head>
 <body>
 
@@ -190,34 +190,33 @@
   </main>
 
 
-  <!-- Botón flotante del pedido -->
-  <button class="cart-fab" id="cartFab" hidden>
-    🛍️ <span id="cartCount">0</span> · <b id="cartTotal">S/ 0.00</b>
+  <!-- Hojita flotante "Mi pedido" -->
+  <button class="cart-fab" id="cartFab" hidden aria-label="Mi pedido">
+    <span class="nf-ring"></span>
+    <span class="nf-t" data-i18n="cart.fab">Mi pedido</span>
+    <b class="nf-n" id="cartCount">0</b>
+    <span class="nf-p" id="cartTotal">S/ 0.00</span>
   </button>
   <!-- musica de fondo (assets/audio/musica.mp3). Se apaga/enciende con el boton -->
   <audio id="bgm" src="assets/audio/musica.mp3" autoplay loop preload="auto"></audio>
   <button class="music-btn" id="musicBtn" aria-label="Música" title="Música"><span class="mb-on">🔊</span><span class="mb-off">🔇</span><i></i><i></i><i></i></button>
   <div class="music-tip" id="musicTip" data-i18n="mus.tip">🎵 Toca para escuchar</div>
-  <a class="wa-fab" id="waFab" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <div class="wa-menu" id="waMenu"></div>
+  <button class="wa-fab" id="waFab" aria-label="WhatsApp">
     <svg viewBox="0 0 32 32" width="30" height="30" fill="#fff"><path d="M16 3a13 13 0 0 0-11.3 19.4L3 29l6.8-1.8A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-4 1 1.1-3.9-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.7-.5z"/></svg>
-  </a>
+  </button>
 
   <!-- Cajón del pedido -->
   <div class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-bg" data-close></div>
     <div class="drawer-panel">
       <div class="drawer-head">
-        <h3 data-i18n="cart.title">Tu pedido</h3>
+        <h3 data-i18n="cart.title">Mi pedido 📝</h3>
+        <p class="nota-sub" data-i18n="cart.sub">Muéstrale esta nota al mozo 🐾</p>
         <button class="x" data-close aria-label="Cerrar">✕</button>
       </div>
       <ul class="cart-list" id="cartList"></ul>
-      <div class="cart-opts">
-        <label><input type="radio" name="modo" value="delivery" checked> <span data-i18n="cart.del">Delivery</span></label>
-        <label><input type="radio" name="modo" value="recojo"> <span data-i18n="cart.pick">Recojo en local</span></label>
-      </div>
-      <textarea id="cartNote" rows="2" placeholder="Nota (ej. sin cebolla, referencia de dirección…)" data-i18n-ph="cart.note"></textarea>
       <div class="cart-total"><span>Total</span><b id="cartTotal2">S/ 0.00</b></div>
-      <a class="btn btn-red btn-block" id="cartSend" target="_blank" rel="noopener" data-i18n="cart.send">Enviar pedido por WhatsApp</a>
       <button class="link" id="cartClear" data-i18n="cart.clear">Vaciar pedido</button>
     </div>
   </div>
@@ -225,8 +224,8 @@
   <!-- Lightbox -->
   <div class="toast" id="toast"></div>
 
-  <script src="data/config.js?v=202612271426"></script>
-  <script src="data/carta.js?v=202612271426"></script>
-  <script src="js/app.js?v=202612271426"></script>
+  <script src="data/config.js?v=202612271453"></script>
+  <script src="data/carta.js?v=202612271453"></script>
+  <script src="js/app.js?v=202612271453"></script>
 </body>
 </html>

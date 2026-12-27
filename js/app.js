@@ -23,7 +23,7 @@
       "open": "● Abierto ahora", "closed": "● Cerrado ahora", "closedDay": "Cerrado",
       "qr.title": "Escanea la carta", "qr.text": "Escanea con la cámara de tu celular para ver la carta, la invitación y cómo llegar.", "qr.dl": "⬇️ Descargar QR",
       "soc.title": "Síguenos", "foot.thanks": "¡Gracias por elegirnos!",
-      "cart.title": "Tu pedido", "cart.del": "Delivery", "cart.pick": "Recojo en local",
+      "cart.title": "Mi pedido 📝", "cart.fab": "Mi pedido", "cart.sub": "Muéstrale esta nota al mozo 🐾", "cart.del": "Delivery", "cart.pick": "Recojo en local",
       "cart.note": "Nota (ej. sin cebolla, referencia de dirección…)", "cart.send": "Enviar pedido por WhatsApp", "cart.clear": "Vaciar pedido",
       copied: "¡Link copiado! 📋", added: "Agregado 🐾",
       waHello: "¡Hola Chifa MiFanWock! 🐾", waOrder: "Quiero hacer este pedido:", waMode: { delivery: "Modalidad: Delivery 🛵", recojo: "Modalidad: Recojo en local 🏮" },
@@ -46,7 +46,7 @@
       "open": "● Open now", "closed": "● Closed now", "closedDay": "Closed",
       "qr.title": "Scan the menu", "qr.text": "Scan with your phone camera to see the menu, the invitation and directions.", "qr.dl": "⬇️ Download QR",
       "soc.title": "Follow us", "foot.thanks": "Thank you for choosing us!",
-      "cart.title": "Your order", "cart.del": "Delivery", "cart.pick": "Pick up",
+      "cart.title": "My order 📝", "cart.fab": "My order", "cart.sub": "Show this note to the waiter 🐾", "cart.del": "Delivery", "cart.pick": "Pick up",
       "cart.note": "Note (e.g. no onion, address reference…)", "cart.send": "Send order on WhatsApp", "cart.clear": "Clear order",
       copied: "Link copied! 📋", added: "Added 🐾",
       waHello: "Hello Chifa MiFanWock! 🐾", waOrder: "I'd like to order:", waMode: { delivery: "Delivery 🛵", recojo: "Pick up 🏮" },
@@ -63,7 +63,8 @@
 
   /* ---------------- utilidades ---------------- */
   const money = (n) => "S/ " + n.toFixed(2);
-  const wa = (text) => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(text)}`;
+  const WAS = [].concat(C.whatsapp).map((n) => String(n).replace(/\D/g, "").replace(/^(?=9\d{8}$)/, "51"));
+  const wa = (text, i = 0) => `https://wa.me/${WAS[i]}?text=${encodeURIComponent(text)}`;
   const siteUrl = () => location.href.split("#")[0].split("?")[0];
   const invUrl = () => siteUrl() + "#invitacion";
   const mapsUrl = () => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(C.mapaBusqueda)}`;
@@ -471,7 +472,8 @@
   }
 
   /* ---------------- pedido (WhatsApp) ---------------- */
-  function setQty(n, q) { q > 0 ? cart.set(n, q) : cart.delete(n); localStorage.setItem("mfw-cart", JSON.stringify([...cart])); syncCart(); }
+  function setQty(n, q) { const sube = q > (cart.get(n) || 0); q > 0 ? cart.set(n, q) : cart.delete(n); localStorage.setItem("mfw-cart", JSON.stringify([...cart])); syncCart();
+    if (sube) { const f = $("#cartFab"); f.classList.remove("bump"); void f.offsetWidth; f.classList.add("bump"); } }
   function total() { let s = 0; cart.forEach((q, n) => (s += q * allItems.get(n).p)); return s; }
   function syncCart() {
     const count = [...cart.values()].reduce((a, b) => a + b, 0);
@@ -481,20 +483,10 @@
       if (li.classList.contains("dc")) { li.classList.toggle("has", !!q); $(".dc-q", li).textContent = q; return; }
       const b = $(".add", li); b.classList.toggle("has", !!q); b.innerHTML = q ? `<span class="q">${q}</span>` : "＋"; });
     $("#cartList").innerHTML = [...cart].map(([n, q]) => `
-      <li data-n="${n}"><span class="cn">${n}</span>
+      <li data-n="${n}"><span class="cn"><i>${q}×</i> ${n}</span>
         <span class="qty"><button data-d="-1" aria-label="menos">−</button><b>${q}</b><button data-d="1" aria-label="más">＋</button></span>
         <span class="cp">${money(q * allItems.get(n).p)}</span></li>`).join("");
-    $("#cartSend").href = orderLink();
     if (!count) closeDrawer();
-  }
-  function orderLink(note) {
-    const modo = $('input[name="modo"]:checked').value;
-    note = note ?? $("#cartNote").value.trim();
-    const lines = [t("waHello"), t("waOrder"), ""];
-    cart.forEach((q, n) => lines.push(`• ${q} x ${n} — ${money(q * allItems.get(n).p)}`));
-    lines.push("", `*Total: ${money(total())}*`, t("waMode")[modo]);
-    if (note) lines.push(`${t("waNote")}: ${note}`);
-    return wa(lines.join("\n"));
   }
   const drawer = $("#drawer");
   const openDrawer = () => { drawer.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); document.body.classList.add("lock"); };
@@ -502,8 +494,6 @@
   function cartUi() {
     $("#cartFab").onclick = openDrawer;
     drawer.onclick = (e) => { if (e.target.closest("[data-close]")) closeDrawer(); const b = e.target.closest("[data-d]"); if (b) { const n = b.closest("li").dataset.n; setQty(n, cart.get(n) + +b.dataset.d); } };
-    $("#cartNote").oninput = () => ($("#cartSend").href = orderLink());
-    $$('input[name="modo"]').forEach((r) => (r.onchange = () => ($("#cartSend").href = orderLink())));
     $("#cartClear").onclick = () => { cart.clear(); localStorage.removeItem("mfw-cart"); syncCart(); };
   }
 
@@ -523,7 +513,7 @@
     $("#addr").textContent = "📍 " + C.direccion;
     const tels = C.telefonos || (C.telefono ? [C.telefono] : []);
     $("#phones").innerHTML = tels.map((n) => `<a class="btn vis-ghost" href="tel:+51${n.replace(/\D/g, "").replace(/^51(?=\d{9}$)/, "")}">📞 ${n}</a>`).join("");
-    const map = $("#map"), src = `https://www.google.com/maps?q=${encodeURIComponent(C.mapaBusqueda)}&output=embed`;
+    const map = $("#map"), src = `https://www.google.com/maps?q=${encodeURIComponent(C.mapaBusqueda)}&z=18&output=embed`;
     if (map.src !== src) map.src = src;
     $("#visRoute").href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(C.mapaBusqueda)}`;
   }
@@ -550,11 +540,14 @@
     const mq = t("marquee").map((s) => `<span>${s}</span><span>🐾</span>`).join("");
     $("#marquee").innerHTML = mq + mq;
     $("#delText").textContent = L(C.delivery);
-    $("#btnDelivery").href = $("#waFab").href = wa(t("waHello") + " ");
+    $("#btnDelivery").href = wa(t("waHello") + " ");
+    $("#waMenu").innerHTML = WAS.map((n, i) => `<a href="${wa(t("waHello") + " ", i)}" target="_blank" rel="noopener">💬 ${n.slice(2).replace(/(\d{3})(?=\d)/g, "$1 ")}</a>`).join("");
     if (inv.activa) fillInvitation();
     renderMenu();
     slider(); visit(); socials(); reveals();
   }
+  $("#waFab").onclick = (e) => { e.stopPropagation(); $("#waMenu").classList.toggle("open"); };
+  addEventListener("click", (e) => !e.target.closest("#waMenu") && $("#waMenu").classList.remove("open"));
   $("#langBtn").onclick = () => { lang = lang === "es" ? "en" : "es"; localStorage.setItem("mfw-lang", lang); applyLang(); };
 
   /* ---------------- arranque ---------------- */

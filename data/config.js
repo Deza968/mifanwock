@@ -5,20 +5,21 @@ window.CONFIG = {
   nombre: "Chifa MiFanWock",
 
   // ✏️ Pedidos: true = muestra los botones "Agregar"/"Pedir" y el carrito. false = solo la carta (por ahora)
-  pedidos: false,
+  pedidos: true,
 
   // ✏️ Música de fondo: archivo en assets/audio/musica.mp3 (cámbialo por otro con el mismo nombre)
   musica: { activa: true, volumen: 0.35 },   // volumen de 0 a 1
 
   // ✏️ WhatsApp: código de país + número, sin espacios ni "+"  (Perú = 51)
-  whatsapp: "51921718350",
+  // ✏️ Números de WhatsApp (al tocar el botón verde, el cliente elige a cuál escribir)
+  whatsapp: ["921 718 352", "921 625 330"],
   // ✏️ Teléfonos (se muestran en "Visítanos" y se pueden tocar para llamar)
-  telefonos: ["921 718 350", "921 625 330", "998 981 289"],
+  telefonos: ["921 718 352", "921 625 330", "998 981 289"],
 
   // ✏️ Dirección (se usa en el mapa y en "Cómo llegar")
-  direccion: "Jr. 28 de Julio 552, esq. con Jr. San Martín",
+  direccion: "Jr. 28 de Julio 552, esq. con Jr. San Martín, Sicuani",
   // ✏️ Texto de búsqueda para Google Maps (puede ser la misma dirección o el nombre del local)
-  mapaBusqueda: "Jr. 28 de Julio 552, Jr. San Martín, Perú",
+  mapaBusqueda: "-14.2757271,-71.225412",  // coordenadas exactas del local (de Google Maps)
 
   // ✏️ Redes sociales (deja "" para ocultar una)
   redes: {

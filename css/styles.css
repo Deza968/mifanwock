@@ -866,3 +866,46 @@ textarea{width:100%;background:#1a0f0c;border:1px solid var(--line);border-radiu
 
 /* varios teléfonos en Visítanos */
 .vis-phones{display:contents}
+
+/* ===== hojita "Mi pedido" (nota de papel) ===== */
+.cart-fab{left:auto;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));width:96px;max-width:none;margin:0;padding:16px 8px 10px;border-radius:4px 4px 10px 10px;
+  background:repeating-linear-gradient(#fdf6e3 0 17px,#e4d6b8 17px 18px);color:#2a1712;text-align:center;font:700 13px/1.1 'Caveat',cursive;
+  box-shadow:0 10px 24px rgba(0,0,0,.55),inset 6px 0 0 -4px #e05a4f;transform:rotate(-5deg);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;animation:up .4s}
+.cart-fab[hidden]{display:none}
+.cart-fab .nf-ring{position:absolute;top:-7px;left:12px;right:12px;height:14px;background:radial-gradient(circle,#8a8178 0 3px,transparent 3.5px) 0 0/16px 14px repeat-x}
+.cart-fab .nf-t{font-size:19px;color:#b3241b}
+.cart-fab .nf-n{position:absolute;top:-10px;right:-10px;min-width:26px;height:26px;padding:0 6px;border-radius:99px;background:var(--red,#c8261d);color:#fff;font:800 14px/26px system-ui,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.cart-fab .nf-p{font-size:18px}
+.cart-fab.bump{animation:nfbump .55s}
+@keyframes nfbump{0%{transform:rotate(-5deg) scale(1)}30%{transform:rotate(4deg) scale(1.18)}60%{transform:rotate(-8deg) scale(.96)}100%{transform:rotate(-5deg) scale(1)}}
+.drawer-panel{background:repeating-linear-gradient(#fdf6e3 0 33px,#d9cdb3 33px 34px);color:#2a1712;border-top:0;padding-left:34px;
+  box-shadow:inset 26px 0 0 -24px #e05a4f,0 -12px 40px rgba(0,0,0,.6);font-family:'Caveat',cursive;font-size:22px}
+.drawer-panel::before{content:"";position:sticky;display:block;top:-20px;margin:-20px -20px 8px -34px;height:22px;background:radial-gradient(circle at 50% 70%,#3a2a22 0 5px,transparent 5.5px) 6px 0/28px 22px repeat-x,#f4ead2}
+.drawer-head h3{color:#b3241b;font-size:34px}
+.nota-sub{font-size:19px;color:#6b5243;margin-top:-4px}
+.drawer .x{color:#2a1712}
+.cart-list li{border-bottom:1px dashed #c4b394}
+.cart-list .cn i{font-style:normal;color:#b3241b;font-weight:700;margin-right:4px}
+.cart-list .cp{color:#2a1712;font-family:'Caveat',cursive;font-weight:700;font-size:22px}
+.cart-list .qty button{background:#2a1712;color:#fdf6e3;border-radius:50%;width:30px;height:30px;font-size:18px}
+.cart-list .qty b{display:inline-block;min-width:22px;text-align:center}
+.cart-opts{font-size:21px}
+.drawer-panel textarea{background:rgba(255,255,255,.55);color:#2a1712;border:1px dashed #b9a684;font:20px 'Caveat',cursive}
+.cart-total{font-size:28px;border-top:2px solid #2a1712;padding-top:8px}
+.cart-total b{color:#b3241b;font-family:'Caveat',cursive;font-size:32px}
+.drawer-panel .btn{font-family:system-ui,sans-serif;font-size:16px}
+.drawer-panel .link{color:#8a6a58;font-size:20px;text-decoration:underline}
+.lock .music-btn,.lock .music-tip,.lock .wa-fab,.lock .cart-fab{opacity:0;pointer-events:none}
+
+/* menú de los 2 WhatsApp */
+.wa-fab{border:0;cursor:pointer}
+.wa-menu{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:61;display:flex;flex-direction:column;gap:8px;
+  opacity:0;transform:translateY(10px) scale(.95);transform-origin:bottom right;pointer-events:none;transition:.22s}
+.wa-menu.open{opacity:1;transform:none;pointer-events:auto}
+.wa-menu a{background:#25d366;color:#fff;font:700 16px system-ui,sans-serif;padding:12px 18px;border-radius:99px;box-shadow:0 8px 20px rgba(0,0,0,.45);white-space:nowrap;text-decoration:none}
+body:has(.wa-menu.open) .cart-fab{opacity:0;pointer-events:none}
+
+/* borde dorado de las tarjetas dibujado por dentro (el contain:paint recortaba el de afuera) */
+.dc::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(201,160,99,.45);transition:box-shadow .35s}
+.dc:hover::before{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.dc.has::before{box-shadow:inset 0 0 0 2px var(--red2)}
