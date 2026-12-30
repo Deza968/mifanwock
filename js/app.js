@@ -18,7 +18,7 @@
       "inv.share": "Compártela con tu familia y amigos", "inv.copy": "Copiar link", "inv.more": "Más…",
       "cd.d": "días", "cd.h": "horas", "cd.m": "min", "cd.s": "seg", "cd.done": "¡Ya estamos abiertos! Te esperamos 🐾",
       "menu.title": "Nuestra Carta", "menu.lead": "Toca ＋ para armar tu pedido y envíalo por WhatsApp",
-      "menu.search": "Buscar plato…", "menu.empty": "No encontramos ese plato 😿", "menu.all": "Todo",
+      "menu.search": "Buscar plato…", "menu.empty": "No encontramos ese plato 😿", "menu.all": "Todo", "bk.open": "Toca para abrir la carta", "bk.inorder": "en tu pedido", "bk.cont": "continúa", "bk.hi": "Bienvenido a nuestra carta", "bk.tip": "Elige una categoría o pasa la hoja →", "bk.end": "¡Gracias por elegirnos!",
       "del.btn": "🛵 Pedir por WhatsApp", "gal.title": "Galería", "visit.title": "Visítanos", "visit.hours": "Horario", "visit.sub": "Te esperamos con el wok encendido", "visit.route": "🧭 Cómo llegar", "nav.visit": "Ubícanos",
       "open": "● Abierto ahora", "closed": "● Cerrado ahora", "closedDay": "Cerrado",
       "qr.title": "Escanea la carta", "qr.text": "Escanea con la cámara de tu celular para ver la carta, la invitación y cómo llegar.", "qr.dl": "⬇️ Descargar QR",
@@ -41,7 +41,7 @@
       "inv.share": "Share it with family and friends", "inv.copy": "Copy link", "inv.more": "More…",
       "cd.d": "days", "cd.h": "hours", "cd.m": "min", "cd.s": "sec", "cd.done": "We're open! See you soon 🐾",
       "menu.title": "Our Menu", "menu.lead": "Tap ＋ to build your order and send it on WhatsApp",
-      "menu.search": "Search a dish…", "menu.empty": "We couldn't find that dish 😿", "menu.all": "All",
+      "menu.search": "Search a dish…", "menu.empty": "We couldn't find that dish 😿", "menu.all": "All", "bk.open": "Tap to open the menu", "bk.inorder": "in your order", "bk.cont": "continued", "bk.hi": "Welcome to our menu", "bk.tip": "Pick a category or turn the page →", "bk.end": "Thank you for choosing us!",
       "del.btn": "🛵 Order on WhatsApp", "gal.title": "Gallery", "visit.title": "Visit us", "visit.hours": "Opening hours", "visit.sub": "The wok is on, come by", "visit.route": "🧭 Get directions", "nav.visit": "Find us",
       "open": "● Open now", "closed": "● Closed now", "closedDay": "Closed",
       "qr.title": "Scan the menu", "qr.text": "Scan with your phone camera to see the menu, the invitation and directions.", "qr.dl": "⬇️ Download QR",
@@ -486,6 +486,7 @@
       <li data-n="${n}"><span class="cn"><i>${q}×</i> ${n}</span>
         <span class="qty"><button data-d="-1" aria-label="menos">−</button><b>${q}</b><button data-d="1" aria-label="más">＋</button></span>
         <span class="cp">${money(q * allItems.get(n).p)}</span></li>`).join("");
+    libroSync();
     if (!count) closeDrawer();
   }
   const drawer = $("#drawer");
@@ -543,14 +544,168 @@
     $("#btnDelivery").href = wa(t("waHello") + " ");
     $("#waMenu").innerHTML = WAS.map((n, i) => `<a href="${wa(t("waHello") + " ", i)}" target="_blank" rel="noopener">💬 ${n.slice(2).replace(/(\d{3})(?=\d)/g, "$1 ")}</a>`).join("");
     if (inv.activa) fillInvitation();
-    renderMenu();
+    renderMenu(); libroRender();
     slider(); visit(); socials(); reveals();
   }
   $("#waFab").onclick = (e) => { e.stopPropagation(); $("#waMenu").classList.toggle("open"); };
   addEventListener("click", (e) => !e.target.closest("#waMenu") && $("#waMenu").classList.remove("open"));
   $("#langBtn").onclick = () => { lang = lang === "es" ? "en" : "es"; localStorage.setItem("mfw-lang", lang); applyLang(); };
 
+  /* ---------------- carta en forma de LIBRO ---------------- */
+  // Se activa con CONFIG.cartaLibro (por defecto sí). Usa los mismos platos de data/carta.js y el mismo pedido.
+  const BK = { on: C.cartaLibro !== false, pages: [], cats: {}, i: 0, open: false, one: false, busy: false };
+  const FRASE = {
+    casa: { es: "Lo mejor del wok, elegido por el chef.", en: "The best of the wok, chef's choice." },
+    chaufas: { es: "Arroz salteado a fuego alto, con todo el sabor del wok.", en: "Rice tossed over high heat with true wok flavor." },
+    aeropuertos: { es: "Chaufa + tallarín: despegue de sabor.", en: "Fried rice + noodles: flavor take-off." },
+    trios: { es: "Tres sabores en un solo plato.", en: "Three flavors in one plate." },
+    pollo: { es: "Pollo jugoso salteado al estilo oriental.", en: "Juicy chicken, oriental style." },
+    chancho: { es: "Chancho dorado con las salsas de la casa.", en: "Golden pork with house sauces." },
+    langostino: { es: "Langostinos crocantes y salteados.", en: "Crispy and stir-fried prawns." },
+    carne: { es: "Carne tierna saltada al wok.", en: "Tender beef, wok-tossed." },
+    sopas: { es: "Calientitas, para el alma.", en: "Warm bowls for the soul." },
+    bebidas: { es: "Para refrescar o entrar en calor.", en: "To cool down or warm up." },
+  };
+  const bkMq = matchMedia("(max-width: 820px)");
+
+  function bkBuild() {
+    const R_ = $("#bkR"), w = R_.clientWidth, h = R_.clientHeight;
+    const m = document.createElement("div"); m.className = "bk-pg r";
+    m.style.cssText = `position:absolute;left:-9999px;top:0;width:${w}px;height:${h}px;visibility:hidden`;
+    if (w && h) document.body.appendChild(m);
+    const fits = (p) => { if (!m.isConnected) return p.items.length <= (p.items.some((x) => x.d) ? 4 : 5) - (p.first ? 1 : 0);
+      m.innerHTML = bkHtml(p, 0); const ul = m.querySelector(".pg-list"); return ul.scrollHeight <= ul.clientHeight + 1; };
+    const pages = [{ intro: true }]; BK.cats = {};
+    CARTA.forEach((c) => {
+      const items = c.grupos.flatMap((g) => g.items);
+      BK.cats[c.id] = pages.length;
+      for (let k = 0, first = true; k < items.length; first = false) {
+        let n = 1; while (k + n < items.length && n < 5 && fits({ c, first, items: items.slice(k, k + n + 1) })) n++;
+        pages.push({ c, first, items: items.slice(k, k + n) }); k += n;
+      }
+    });
+    if (m.isConnected) m.remove();
+    pages.push({ end: true });
+    BK.pages = pages;
+  }
+  const bkIt = (it, c) => { const img = it.img || catPic(c);
+    return `<li class="bk-it" data-n="${it.n}">
+      <div class="bi-tx"><b class="bi-n">${it.n}</b>${it.d ? `<p class="bi-d">${L(it.d)}</p>` : ""}
+        <div class="bi-f"><span class="bi-p"><small>S/</small>${it.p.toFixed(2)}</span>
+          <span class="bi-q"><button class="bi-sub" aria-label="Quitar ${it.n}">−</button><em class="bi-c"></em>
+          <button class="bi-add" aria-label="Agregar ${it.n}">＋<span> ${t("c.add")}</span></button></span></div></div>
+      <span class="bi-pic"><img src="assets/img/${img}.webp" alt="" loading="lazy" class="${picCls(img)}"></span></li>`; };
+  const bkPage = (k) => bkHtml(BK.pages[k], k);
+  function bkHtml(p, k) {
+    if (!p) return `<div class="pg-in blank"><span class="pg-seal">猫</span></div>`;
+    const num = `<footer class="pg-f"><span>${k}</span><i>🐾</i></footer>`;
+    if (p.intro) return `<div class="pg-in intro"><img class="pg-logo" src="assets/img/logo.webp" alt="">
+      <p class="pg-zh">菜 单</p><h3>${t("bk.hi")}</h3><p class="pg-tip">${t("bk.tip")}</p>
+      <ol class="pg-toc">${CARTA.map((c) => `<li><button data-go="${c.id}"><span>${L(c.corto || c.t)}</span><i></i><b>${BK.cats[c.id]}</b></button></li>`).join("")}</ol></div>`;
+    if (p.end) return `<div class="pg-in end"><img src="assets/img/logo.webp" alt="" class="pg-logo"><h3>${t("bk.end")}</h3><p class="pg-zh">谢 谢</p>
+      <p class="pg-tip">${C.direccion}</p></div>`;
+    const c = p.c;
+    return `<div class="pg-in">
+      <header class="pg-h${p.first ? "" : " sm"}">${c.zh ? `<span class="pg-hz">${c.zh}</span>` : ""}<h3>${L(c.t)}${p.first ? "" : ` <small>· ${t("bk.cont")}</small>`}</h3>
+        ${p.first && FRASE[c.id] ? `<p>${L(FRASE[c.id])}</p>` : ""}</header>
+      <ul class="pg-list">${p.items.map((it) => bkIt(it, c)).join("")}</ul>${num}</div>`;
+  }
+  function libroSync() {
+    $$(".bk-it").forEach((li) => { const q = cart.get(li.dataset.n) || 0;
+      li.classList.toggle("has", !!q); $(".bi-c", li).innerHTML = q ? `<b>${q}</b><span> ${t("bk.inorder")}</span>` : ""; });
+  }
+  const bkSet = (el, k) => { el.innerHTML = bkPage(k); };
+  function bkShow() {
+    const L_ = $("#bkL"), R_ = $("#bkR");
+    if (BK.one) { bkSet(R_, BK.i); L_.innerHTML = ""; }
+    else { bkSet(L_, BK.i); bkSet(R_, BK.i + 1); }
+    bkUi(); libroSync();
+  }
+  function bkUi() {
+    const last = BK.pages.length - 1, vis = BK.one ? [BK.i] : [BK.i, BK.i + 1];
+    const pv = vis.map((k) => BK.pages[k]).filter((p) => p && p.c), cat = (pv.find((p) => p.first) || pv[0])?.c.id || null;
+    $$("#bkIdx button").forEach((b) => b.classList.toggle("on", b.dataset.go === cat));
+    const on = $("#bkIdx button.on"); on.isConnected && bkMq.matches && $("#bkIdx").scrollTo({ left: on.offsetLeft - 20, behavior: "smooth" });
+    $("#bkPrev").disabled = BK.i <= 0; $("#bkNext").disabled = BK.i + (BK.one ? 1 : 2) > last;
+    $("#bkNum").textContent = BK.one ? `${BK.i + 1} / ${last + 1}` : (BK.i + 1 >= last ? `${BK.i + 1} / ${last + 1}` : `${BK.i + 1}–${BK.i + 2} / ${last + 1}`);
+  }
+  function bkLeaf(side, front, back) {
+    const lf = document.createElement("div"); lf.className = "bk-leaf " + side;
+    lf.innerHTML = `<div class="lf f bk-pg">${front}</div><div class="lf b bk-pg">${back}</div><i class="lf-sh"></i>`;
+    $("#bk").appendChild(lf); libroSync(); return lf;
+  }
+  function bkFlip(target) {
+    const last = BK.pages.length - 1;
+    if (!BK.one) target -= target % 2;
+    target = Math.max(0, Math.min(target, BK.one ? last : last - (last % 2)));
+    if (BK.busy || target === BK.i) { bkUi(); return; }
+    if (!BK.open) { bkOpen(() => bkFlip(target)); return; }
+    BK.busy = true;
+    const fwd = target > BK.i, L_ = $("#bkL"), R_ = $("#bkR"), dur = reduce ? 1 : 760;
+    let lf, from, to, done;
+    if (BK.one) {
+      if (fwd) { lf = bkLeaf("one", bkPage(BK.i), ""); bkSet(R_, target); from = 0; to = -180; }
+      else { lf = bkLeaf("one", bkPage(target), ""); from = -180; to = 0; }
+      done = () => bkSet(R_, target);
+    } else if (fwd) { lf = bkLeaf("r", bkPage(BK.i + 1), bkPage(target)); bkSet(R_, target + 1); from = 0; to = -180; done = () => bkSet(L_, target); }
+    else { lf = bkLeaf("l", bkPage(BK.i), bkPage(target + 1)); bkSet(L_, target); from = 0; to = 180; done = () => bkSet(R_, target + 1); }
+    BK.i = target; bkUi(); libroSync();
+    const ease = "cubic-bezier(.35,.1,.25,1)";
+    const a = lf.animate([{ transform: `rotateY(${from}deg)` }, { transform: `rotateY(${to}deg)` }], { duration: dur, easing: ease, fill: "forwards" });
+    $(".lf-sh", lf).animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: dur, easing: ease });
+    if (BK.one) lf.animate(fwd ? [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1 }], { duration: dur, fill: "forwards" });
+    a.onfinish = () => { done(); lf.remove(); BK.busy = false; libroSync(); };
+  }
+  function bkOpen(then) {
+    if (BK.open) { then && then(); return; }
+    BK.open = true; const bk = $("#bk"), cv = $("#bkCover");
+    bk.classList.add("opening");
+    const dur = reduce ? 1 : 1100;
+    const a = cv.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(-180deg)" }], { duration: dur, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" });
+    if (BK.one) cv.animate([{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: dur, fill: "forwards" });
+    a.onfinish = () => { bk.classList.remove("opening"); bk.classList.add("open"); cv.hidden = true; then && setTimeout(then, 120); };
+  }
+  function libroRender() {
+    if (!BK.on || !$("#libro").isConnected) return;
+    const keep = BK.pages[BK.i];
+    BK.one = bkMq.matches; $("#bk").classList.toggle("one", BK.one); bkBuild();
+    if (keep) { const k = BK.pages.findIndex((p) => p === keep || (p.c && keep.c && p.c === keep.c && p.items[0] === keep.items[0])); BK.i = Math.max(0, k); }
+    if (!BK.one) BK.i -= BK.i % 2;
+    $("#bkIdx").innerHTML = CARTA.map((c) => `<button data-go="${c.id}"><span class="ix-zh">${c.zh || "菜"}</span>${L(c.corto || c.t)}</button>`).join("");
+    $("#bkOpenTxt").textContent = t("bk.open");
+    $("#bk").classList.toggle("one", BK.one);
+    $("#bkCoverBack").innerHTML = BK.one ? "" : bkPage(0);
+    bkShow(); syncCart();
+  }
+  function libroInit() {
+    if (!BK.on) return;
+    $("#cTabs").remove(); $("#ccPanels").remove();
+    const st = $("#libro"); st.hidden = false;
+    st.addEventListener("click", (e) => {
+      const go = e.target.closest("[data-go]"); if (go) { bkFlip(BK.cats[go.dataset.go]); history.replaceState(null, "", "#carta/" + go.dataset.go); return; }
+      if (e.target.closest("#bkCover")) { bkOpen(); return; }
+      if (e.target.closest("#bkPrev")) { bkFlip(BK.i - (BK.one ? 1 : 2)); return; }
+      if (e.target.closest("#bkNext")) { bkFlip(BK.i + (BK.one ? 1 : 2)); return; }
+      const li = e.target.closest(".bk-it"); if (!li) return; const n = li.dataset.n, q = cart.get(n) || 0;
+      if (e.target.closest(".bi-sub")) setQty(n, q - 1);
+      else if (e.target.closest(".bi-add")) { setQty(n, q + 1); toast(t("added")); const b = $(".bi-pic img", li); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+    });
+    // deslizar con el dedo para pasar la hoja
+    let x0 = null, y0 = 0; const bk = $("#bk");
+    bk.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    bk.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { if (!BK.open) bkOpen(); else bkFlip(BK.i + (dx < 0 ? 1 : -1) * (BK.one ? 1 : 2)); } });
+    addEventListener("keydown", (e) => { if (!BK.open || e.target.closest("input,textarea")) return; const r = st.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      if (e.key === "ArrowRight") bkFlip(BK.i + (BK.one ? 1 : 2)); if (e.key === "ArrowLeft") bkFlip(BK.i - (BK.one ? 1 : 2)); });
+    // el libro se queda cerrado (se ve el logo) hasta que el cliente lo toca
+    let rw = innerWidth, rt; addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(rt);
+      rt = setTimeout(() => { BK.busy = false; $$(".bk-leaf").forEach((l) => l.remove()); libroRender(); }, 250); });
+    document.fonts && document.fonts.ready.then(() => libroRender());
+    const route = () => { const h = location.hash.slice(1); if (h.startsWith("carta/") && BK.cats[h.slice(6)] != null) setTimeout(() => bkFlip(BK.cats[h.slice(6)]), 400); };
+    addEventListener("hashchange", route); whenEntered(() => setTimeout(route, 300));
+  }
+
   /* ---------------- arranque ---------------- */
   $("#year").textContent = new Date().getFullYear();
-  invitation(); nav(); cartUi(); teclas(); applyLang(); petals(); invModal(); cartaUi(); startIntro();
+  invitation(); nav(); cartUi(); teclas(); libroInit(); applyLang(); petals(); invModal(); cartaUi(); startIntro();
 })();

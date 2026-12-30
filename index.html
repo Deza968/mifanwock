@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Chifa MiFanWock · Gran Inauguración 28 de diciembre</title>
-  <meta name="description" content="Chaufas, aeropuertos, tallarines y más. Inauguramos el lunes 28 en Jr. 28 de Julio 552. ¡Galletitas de la fortuna y limonadas de cortesía!">
+  <title>Chifa MiFanWock · Sabores al wok en Sicuani</title>
+  <meta name="description" content="Chaufas, aeropuertos, tallarines, sopas y más al wok. Mira nuestra carta. Jr. 28 de Julio 552, Sicuani. 📲 921 718 352">
   <meta name="theme-color" content="#0b0706">
 
   <!-- Vista previa al compartir (WhatsApp, Facebook, TikTok). ✏️ Si el repositorio tiene otro nombre, cambia la URL aquí -->
@@ -12,23 +12,23 @@
   <meta property="og:site_name" content="Chifa MiFanWock">
   <meta property="og:locale" content="es_PE">
   <meta property="og:url" content="https://deza968.github.io/mifanwock/">
-  <meta property="og:title" content="Chifa MiFanWock · Gran Inauguración 28 de diciembre">
-  <meta property="og:description" content="Chaufas, aeropuertos, tallarines y más. Inauguramos el lunes 28 en Jr. 28 de Julio 552. ¡Galletitas de la fortuna y limonadas de cortesía!">
-  <meta property="og:image" content="https://deza968.github.io/mifanwock/assets/img/og.jpg?v=2">
+  <meta property="og:title" content="Chifa MiFanWock · Sabores al wok en Sicuani">
+  <meta property="og:description" content="Chaufas, aeropuertos, tallarines, sopas y más al wok. Mira nuestra carta. Jr. 28 de Julio 552, Sicuani. 📲 921 718 352">
+  <meta property="og:image" content="https://deza968.github.io/mifanwock/assets/img/og.jpg?v=3">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Gran Inauguración de Chifa MiFanWock, lunes 28 de diciembre">
+  <meta property="og:image:alt" content="Chifa MiFanWock: sabores al wok en Sicuani">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Chifa MiFanWock · Gran Inauguración 28 de diciembre">
-  <meta name="twitter:description" content="Chaufas, aeropuertos, tallarines y más. Inauguramos el lunes 28 en Jr. 28 de Julio 552.">
-  <meta name="twitter:image" content="https://deza968.github.io/mifanwock/assets/img/og.jpg?v=2">
+  <meta name="twitter:title" content="Chifa MiFanWock · Sabores al wok en Sicuani">
+  <meta name="twitter:description" content="Chaufas, aeropuertos, tallarines, sopas y más al wok. Jr. 28 de Julio 552, Sicuani.">
+  <meta name="twitter:image" content="https://deza968.github.io/mifanwock/assets/img/og.jpg?v=3">
 
   <link rel="icon" href="assets/img/logo.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Cinzel:wght@500;700&family=Noto+Sans:wght@400;600;700&family=Noto+Serif+JP:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=202612271453">
+  <link rel="stylesheet" href="css/styles.css?v=202612300316">
 </head>
 <body>
 
@@ -158,6 +158,25 @@
         </header>
         <nav class="c-tabs" id="cTabs" aria-label="Categorías"></nav>
         <div class="c-list" id="ccPanels"></div>
+        <!-- carta en forma de libro (se arma desde data/carta.js) -->
+        <div class="bk-stage" id="libro" hidden>
+          <nav class="bk-idx" id="bkIdx" aria-label="Categorías"></nav>
+          <div class="bk-wrap">
+            <div class="bk" id="bk">
+              <div class="bk-pg l" id="bkL"></div>
+              <div class="bk-pg r" id="bkR"></div>
+              <i class="bk-spine" aria-hidden="true"></i>
+              <i class="bk-leaves" aria-hidden="true"></i>
+              <button class="bk-cover" id="bkCover" aria-label="Abrir la carta">
+                <span class="cv-f"><span class="cv-frame"></span><span class="cv-zh">菜 单</span>
+                  <img src="assets/img/logo.webp" alt="" class="cv-logo"><img src="assets/img/logo-nombre.webp" alt="MiFanWock" class="cv-name">
+                  <span class="cv-sub">CHIFA · SABORES QUE UNEN CULTURAS</span><span class="cv-open" id="bkOpenTxt">Toca para abrir la carta</span></span>
+                <span class="cv-b bk-pg" id="bkCoverBack"></span>
+              </button>
+            </div>
+            <div class="bk-nav"><button id="bkPrev" aria-label="Página anterior">‹</button><span id="bkNum"></span><button id="bkNext" aria-label="Página siguiente">›</button></div>
+          </div>
+        </div>
       </div>
       <img class="peek" id="peek" alt="" aria-hidden="true">
     </section>
@@ -224,8 +243,8 @@
   <!-- Lightbox -->
   <div class="toast" id="toast"></div>
 
-  <script src="data/config.js?v=202612271453"></script>
-  <script src="data/carta.js?v=202612271453"></script>
-  <script src="js/app.js?v=202612271453"></script>
+  <script src="data/config.js?v=202612300316"></script>
+  <script src="data/carta.js?v=202612300316"></script>
+  <script src="js/app.js?v=202612300316"></script>
 </body>
 </html>

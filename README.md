@@ -30,7 +30,7 @@ Queda en `https://USUARIO.github.io/NOMBRE-DEL-REPO/`.
 
 La vista previa al compartir el link (WhatsApp, Facebook) usa `assets/img/og.jpg` y la dirección
 `https://deza968.github.io/mifanwock/`. Si el repositorio tiene **otro nombre**, cambia esa dirección en las
-etiquetas `og:` del inicio de `index.html`. Si cambias la imagen, sube el número de `og.jpg?v=2` para que
+etiquetas `og:` del inicio de `index.html`. Si cambias la imagen, sube el número de `og.jpg?v=3` para que
 WhatsApp no muestre la vieja.
 
 ## Probar en local

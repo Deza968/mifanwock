@@ -41,7 +41,7 @@ window.CONFIG = {
 
   // ✏️ INAUGURACIÓN
   inauguracion: {
-    activa: true,                        // false = oculta la invitación
+    activa: false,                       // false = oculta la invitación
     fecha: "2026-12-28T12:00:00-05:00",  // fecha y hora de Perú (-05:00)
     duracionHoras: 10,
     // Lo que se ofrece ese día (ES / EN)
