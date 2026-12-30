@@ -122,14 +122,15 @@
     const a = $("#bgm"), btn = $("#musicBtn");
     if (!a.isConnected || !C.musica || !C.musica.activa) { btn.hidden = true; return; }
     const VOL = C.musica.volumen ?? 0.35;
-    let quiere = localStorage.getItem("mfw-music") !== "off"; // si la silencian, se recuerda
+    localStorage.removeItem("mfw-music"); // antes se guardaba para siempre: se limpia
+    let quiere = sessionStorage.getItem("mfw-music") !== "off"; // si la silencian, solo dura esta visita
     const tip = $("#musicTip");
     const pinta = () => { const on = quiere && !a.paused; btn.classList.toggle("on", on); tip.classList.toggle("show", quiere && a.paused); };
     const sube = () => { a.volume = 0; let v = 0; const f = setInterval(() => { v = Math.min(VOL, v + VOL / 20); a.volume = v; if (v >= VOL) clearInterval(f); }, 80); };
     const evs = ["pointerdown", "pointerup", "mousedown", "touchend", "click", "keydown"]; // los eventos que el navegador acepta como "toque"
-    const toca = () => { if (!quiere || !a.paused) return; a.play().then(() => { sube(); pinta(); evs.forEach((e) => window.removeEventListener(e, toca, true)); }).catch(() => {}); };
+    const toca = (e) => { if (!quiere || !a.paused || (e && e.target.closest && e.target.closest("#musicBtn"))) return; a.play().then(() => { sube(); pinta(); evs.forEach((e) => window.removeEventListener(e, toca, true)); }).catch(() => {}); };
     evs.forEach((e) => window.addEventListener(e, toca, { capture: true, passive: true }));
-    btn.onclick = (e) => { e.stopPropagation(); quiere = !(quiere && !a.paused); localStorage.setItem("mfw-music", quiere ? "on" : "off");
+    btn.onclick = (e) => { e.stopPropagation(); quiere = !(quiere && !a.paused); sessionStorage.setItem("mfw-music", quiere ? "on" : "off");
       if (quiere) a.play().then(() => { sube(); pinta(); }).catch(pinta); else { a.pause(); pinta(); } };
     a.addEventListener("play", pinta); a.addEventListener("pause", pinta);
     document.addEventListener("visibilitychange", () => { if (document.hidden) a.pause(); else if (quiere) a.play().catch(() => {}); });
