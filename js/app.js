@@ -548,7 +548,9 @@
     renderMenu(); libroRender();
     slider(); visit(); socials(); reveals();
   }
-  $("#waFab").onclick = (e) => { e.stopPropagation(); $("#waMenu").classList.toggle("open"); };
+  $("#waFab").onclick = (e) => { e.stopPropagation(); // con un solo número abre WhatsApp directo; con varios deja elegir
+    if (WAS.length === 1) { open(wa(t("waHello") + " "), "_blank", "noopener"); return; }
+    $("#waMenu").classList.toggle("open"); };
   addEventListener("click", (e) => !e.target.closest("#waMenu") && $("#waMenu").classList.remove("open"));
   $("#langBtn").onclick = () => { lang = lang === "es" ? "en" : "es"; localStorage.setItem("mfw-lang", lang); applyLang(); };
 
@@ -706,7 +708,16 @@
     addEventListener("hashchange", route); whenEntered(() => setTimeout(route, 300));
   }
 
+  /* ---------------- carta para Google (datos estructurados, sale de data/carta.js) ---------------- */
+  function cartaGoogle() {
+    const base = siteUrl(), menu = { "@context": "https://schema.org", "@type": "Menu", "@id": base + "#carta", name: "Carta de Chifa MiFanWock", inLanguage: "es-PE",
+      hasMenuSection: CARTA.map((c) => ({ "@type": "MenuSection", name: c.t.es, hasMenuItem: c.grupos.flatMap((g) => g.items).map((it) => ({ "@type": "MenuItem", name: it.n,
+        ...(it.d ? { description: it.d.es } : {}), ...(it.img ? { image: base + "assets/img/" + it.img + ".webp" } : {}),
+        offers: { "@type": "Offer", price: it.p.toFixed(2), priceCurrency: "PEN" } })) })) };
+    const sc = document.createElement("script"); sc.type = "application/ld+json"; sc.textContent = JSON.stringify(menu); document.head.appendChild(sc);
+  }
+
   /* ---------------- arranque ---------------- */
   $("#year").textContent = new Date().getFullYear();
-  invitation(); nav(); cartUi(); teclas(); libroInit(); applyLang(); petals(); invModal(); cartaUi(); startIntro();
+  invitation(); nav(); cartUi(); teclas(); libroInit(); applyLang(); cartaGoogle(); petals(); invModal(); cartaUi(); startIntro();
 })();

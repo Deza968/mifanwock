@@ -12,9 +12,9 @@ window.CONFIG = {
 
   // ✏️ WhatsApp: código de país + número, sin espacios ni "+"  (Perú = 51)
   // ✏️ Números de WhatsApp (al tocar el botón verde, el cliente elige a cuál escribir)
-  whatsapp: ["927 826 081", "921 718 352", "921 625 330"],   // el primero es el principal (número de la empresa)
+  whatsapp: ["927 826 081"],   // número de la empresa (si pones más, el botón verde deja elegir)
   // ✏️ Teléfonos (se muestran en "Visítanos" y se pueden tocar para llamar)
-  telefonos: ["927 826 081", "921 718 352", "921 625 330", "998 981 289"],
+  telefonos: ["927 826 081"],
 
   // ✏️ Dirección (se usa en el mapa y en "Cómo llegar")
   direccion: "Jr. 28 de Julio 552, esq. con Jr. San Martín, Sicuani",

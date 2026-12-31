@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://deza968.github.io/mifanwock/sitemap.xml

@@ -1058,3 +1058,9 @@ body:has(.wa-menu.open) .cart-fab{opacity:0;pointer-events:none}
 .bk:not(.open) .cv-logo{animation:cvglow 2.4s ease-in-out infinite}
 @keyframes cvglow{50%{box-shadow:0 0 0 3px var(--gold),0 0 0 9px rgba(201,160,99,.3),0 0 40px rgba(232,194,122,.45),0 18px 30px rgba(0,0,0,.6);transform:scale(1.03)}}
 .bk-cover:hover .cv-f{filter:brightness(1.12)}
+
+/* pie de página */
+.pie{text-align:center;padding:34px 18px calc(96px + env(safe-area-inset-bottom));color:var(--muted);font-size:13px;line-height:1.7;border-top:1px solid var(--line)}
+.pie b{color:var(--ink)}
+.pie a{color:var(--gold)}
+.pie-c{margin-top:6px;opacity:.7}
