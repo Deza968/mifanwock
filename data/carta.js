@@ -109,7 +109,7 @@ window.CARTA = [
       { t: { es: "Platos dulces", en: "Sweet & sour" }, items: [
         { n: "Tipakay", p: 17 },
         { n: "Limonkay", p: 17 },
-        { n: "Kamlu wantan", p: 17, img: "hero/kamlu" },
+        { n: "Kamlu wantán", p: 17, img: "hero/kamlu" },
         { n: "Enrollado dulce", p: 18 },
         { n: "Pollo con piña y durazno", p: 16 },
       ]},
@@ -188,7 +188,7 @@ window.CARTA = [
     grupos: [{ items: [
       { n: "Sopa MiFan", p: 13, img: "carta/sopa-mifan" },
       { n: "Dieta de pollo", p: 10, img: "carta/dieta-de-pollo" },
-      { n: "Sopa wantan", p: 10, img: "hero/sopa" },
+      { n: "Sopa wantán", p: 10, img: "hero/sopa" },
       { n: "Sopa womin", p: 9, img: "carta/sopa-womin" },
       { n: "Sopa pac pow", p: 11, img: "carta/sopa-pac-pow" },
       { n: "Sopa salvaje especial", p: 13, img: "carta/sopa-salvaje-especial", nota: { es: "picante 🌶️", en: "spicy 🌶️" } },
